@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getProduct } from '@/lib/products';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/lib/shipping';
+import { getPricing, isSaleActive, SALE_END } from '@/lib/sale';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -23,13 +24,15 @@ export async function POST(req: NextRequest) {
 
   const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
   let subtotal = 0;
+  const now = Date.now();
+  const saleActive = isSaleActive(now);
   for (const item of items) {
     const product = getProduct(item.productId);
     if (!product) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    const unitAmount = Math.round(parseFloat(product.price.replace('$', '')) * 100);
+    const unitAmount = Math.round(parseFloat(getPricing(product, saleActive).price.replace('$', '')) * 100);
     subtotal += unitAmount * item.quantity;
     const variant = [item.color, item.size].filter(Boolean).join(' / ');
     const selectedColorImage = product.colors?.find(c => c.name === item.color)?.images?.[0];
@@ -52,9 +55,14 @@ export async function POST(req: NextRequest) {
 
   const qualifiesForFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD * 100;
 
+  // Close sale-priced checkouts when the sale ends (Stripe requires at least 30 minutes, at most 24 hours)
+  const endsWithinADay = saleActive && SALE_END - now < 24 * 60 * 60 * 1000;
+  const expiresAt = endsWithinADay ? Math.ceil(Math.max(SALE_END, now + 31 * 60 * 1000) / 1000) : undefined;
+
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     line_items,
+    expires_at: expiresAt,
     allow_promotion_codes: true,
     automatic_tax: { enabled: true },
     shipping_address_collection: {

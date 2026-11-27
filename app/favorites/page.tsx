@@ -8,10 +8,13 @@ import FavoriteButton from '@/components/FavoriteButton';
 import Price from '@/components/Price';
 import { useFavorites } from '@/lib/favorites-context';
 import { getProduct } from '@/lib/products';
+import { getPricing } from '@/lib/sale';
+import { useSaleActive } from '@/lib/sale-context';
 
 function FavoritesContent() {
 
   const { favorites } = useFavorites();
+  const saleActive = useSaleActive();
 
   const entries = favorites
     .map(fav => ({ fav, product: getProduct(fav.productId) }))
@@ -81,7 +84,7 @@ function FavoritesContent() {
                         {[fav.color, fav.size].filter(Boolean).join(' / ')}
                       </p>
                     )}
-                    <Price price={product.price} compareAtPrice={product.compareAtPrice} className="text-[12px] md:text-[16px]" style={{ letterSpacing: '-0.02em' }} />
+                    <Price {...getPricing(product, saleActive)} className="text-[12px] md:text-[16px]" style={{ letterSpacing: '-0.02em' }} />
                   </div>
                 </Link>
               );

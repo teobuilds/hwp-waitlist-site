@@ -1,6 +1,8 @@
 'use client';
 
 import { getProduct } from './products';
+import { getPricing } from './sale';
+import { useSaleActive } from './sale-context';
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 
 export type CartItem = {
@@ -36,6 +38,7 @@ function sameLine(a: CartItem, productId: number, color?: string, size?: string)
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const saleActive = useSaleActive();
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
@@ -43,9 +46,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        // Re-price saved items so carts from before a price change show current prices
-        const saved: CartItem[] = JSON.parse(raw);
-        setItems(saved.map(i => ({ ...i, price: getProduct(i.productId)?.price ?? i.price })));
+        setItems(JSON.parse(raw));
       }
     } catch {
       // ignore corrupt storage
@@ -89,12 +90,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => setItems([]), []);
 
+  // Price at read time so saved bags always show current prices, including when a sale ends
+  const pricedItems = items.map(i => {
+    const product = getProduct(i.productId);
+    return product ? { ...i, price: getPricing(product, saleActive).price } : i;
+  });
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = items.reduce((sum, i) => sum + parseFloat(i.price.replace('$', '')) * i.quantity, 0);
+  const subtotal = pricedItems.reduce((sum, i) => sum + parseFloat(i.price.replace('$', '')) * i.quantity, 0);
 
   return (
     <CartContext.Provider
-      value={{ items, isOpen, openCart, closeCart, addItem, removeItem, updateQuantity, clearCart, itemCount, subtotal }}
+      value={{ items: pricedItems, isOpen, openCart, closeCart, addItem, removeItem, updateQuantity, clearCart, itemCount, subtotal }}
     >
       {children}
     </CartContext.Provider>

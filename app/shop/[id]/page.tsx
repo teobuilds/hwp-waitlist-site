@@ -10,6 +10,8 @@ import Price from '@/components/Price';
 import { getProduct, products, type ProductColor, type ProductSpec, type ProductReview } from '@/lib/products';
 import { useCart } from '@/lib/cart-context';
 import { useFavorites } from '@/lib/favorites-context';
+import { getPricing } from '@/lib/sale';
+import { useSaleActive } from '@/lib/sale-context';
 
 function ProductDetails({ about, details }: { about?: string; details?: ProductSpec[] }) {
   if (!about && (!details || details.length === 0)) return null;
@@ -142,6 +144,7 @@ function ReviewsSection({ reviews }: { reviews?: ProductReview[] }) {
 }
 
 function RelatedProducts({ currentId }: { currentId: number }) {
+  const saleActive = useSaleActive();
   const related = products.filter(p => p.id !== currentId).slice(0, 4);
   if (related.length === 0) return null;
 
@@ -172,7 +175,7 @@ function RelatedProducts({ currentId }: { currentId: number }) {
               </div>
               <div className="p-2.5 md:p-3">
                 <p className="text-[12px] md:text-[14px] leading-tight" style={{ color: '#AF94E0', fontWeight: 700 }}>{product.name}</p>
-                <Price price={product.price} compareAtPrice={product.compareAtPrice} className="text-[12px] md:text-[13px] mt-0.5" />
+                <Price {...getPricing(product, saleActive)} className="text-[12px] md:text-[13px] mt-0.5" />
               </div>
             </Link>
           );
@@ -184,6 +187,7 @@ function RelatedProducts({ currentId }: { currentId: number }) {
 
 function ProductDetailContent({ productId }: { productId: number }) {
   const searchParams = useSearchParams();
+  const saleActive = useSaleActive();
 
   const product = getProduct(productId);
   const preferredColor = searchParams.get('color');
@@ -321,7 +325,7 @@ function ProductDetailContent({ productId }: { productId: number }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 md:sticky md:top-28">
+          <div className={`flex flex-col gap-4 md:sticky ${saleActive ? 'md:top-36' : 'md:top-28'}`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 {(isComingSoon || product.badge) && (
@@ -341,7 +345,7 @@ function ProductDetailContent({ productId }: { productId: number }) {
                 className="shrink-0"
               />
             </div>
-            <Price price={product.price} compareAtPrice={product.compareAtPrice} className="text-[22px] md:text-[26px]" style={{ letterSpacing: '-0.02em' }} />
+            <Price {...getPricing(product, saleActive)} className="text-[22px] md:text-[26px]" style={{ letterSpacing: '-0.02em' }} />
 
             {product.colors && (
               <div>

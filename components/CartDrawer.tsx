@@ -6,6 +6,8 @@ import { useCart } from '@/lib/cart-context';
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 import Price from '@/components/Price';
 import { getProduct } from '@/lib/products';
+import { getPricing } from '@/lib/sale';
+import { useSaleActive } from '@/lib/sale-context';
 
 function FreeShippingBar({ subtotal }: { subtotal: number }) {
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
@@ -29,6 +31,7 @@ function FreeShippingBar({ subtotal }: { subtotal: number }) {
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, subtotal } = useCart();
+  const saleActive = useSaleActive();
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState(false);
 
@@ -89,7 +92,9 @@ export default function CartDrawer() {
             </div>
           ) : (
             <ul className="flex flex-col gap-4">
-              {items.map(item => (
+              {items.map(item => {
+                const product = getProduct(item.productId);
+                return (
                 <li key={`${item.productId}-${item.color}-${item.size}`} className="flex gap-3">
                   <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-gray-100 shrink-0">
                     {item.image ? (
@@ -123,7 +128,7 @@ export default function CartDrawer() {
                           +
                         </button>
                       </div>
-                      <Price price={item.price} compareAtPrice={getProduct(item.productId)?.compareAtPrice} className="text-[14px]" />
+                      <Price price={item.price} compareAtPrice={product && getPricing(product, saleActive).compareAtPrice} className="text-[14px]" />
                     </div>
                     <button
                       onClick={() => removeItem(item.productId, item.color, item.size)}
@@ -134,7 +139,8 @@ export default function CartDrawer() {
                     </button>
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>

@@ -12,9 +12,12 @@ import { products, type Product, type ProductColor } from '@/lib/products';
 import { useFavorites } from '@/lib/favorites-context';
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 import Price from '@/components/Price';
+import { getPricing } from '@/lib/sale';
+import { useSaleActive } from '@/lib/sale-context';
 
 function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
+  const saleActive = useSaleActive();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -95,7 +98,7 @@ function ProductCard({ product }: { product: Product }) {
         {product.cardBlurb && (
           <p className="text-[10px] md:text-[14px]" style={{ color: '#999999', fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.2 }}>{product.cardBlurb}</p>
         )}
-        <Price price={product.price} compareAtPrice={product.compareAtPrice} className="text-[12px] md:text-[16px]" style={{ letterSpacing: '-0.02em' }} />
+        <Price {...getPricing(product, saleActive)} className="text-[12px] md:text-[16px]" style={{ letterSpacing: '-0.02em' }} />
 
         {product.colors && (
           <div className="flex flex-wrap gap-2.5 md:gap-1.5 mt-1 items-center">
