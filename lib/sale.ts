@@ -8,9 +8,6 @@ export const SALE_ENDS_TEXT = 'Ends Dec 9';
 
 // Sale price by product id. Products not listed keep their regular price.
 const SALE_PRICES: Record<number, string> = {
-  11: '$20', // HWP Ball Sleeveless Compression
-  13: '$20', // HWP Sleeveless Compression
-  12: '$20', // HWP Classic Sleeveless Compression
   8: '$25', // Breast Cancer Awareness tank
   14: '$35', // HWP 3/4 Pants
   2: '$45', // HWP Hoodie
