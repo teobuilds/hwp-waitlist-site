@@ -62,7 +62,7 @@ function ProductCard({ product }: { product: Product }) {
         />
         {images.length > 0 ? (
           <>
-            <Image src={images[activeIndex]} alt={product.name} fill className="object-cover" />
+            <Image src={images[activeIndex]} alt={product.name} fill className="object-cover" style={{ objectPosition: product.imagePosition }} />
             {images.length > 1 && (
               <>
                 <button

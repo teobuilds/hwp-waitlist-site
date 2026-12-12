@@ -289,6 +289,7 @@ function ProductDetailContent({ productId }: { productId: number }) {
                       alt={product.name}
                       fill
                       className="object-cover transition-transform duration-300 ease-out md:group-hover:scale-110"
+                      style={{ objectPosition: product.imagePosition }}
                     />
                     {images.length > 1 && (
                       <>

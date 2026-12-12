@@ -32,6 +32,8 @@ export type Product = {
   sizes: string[];
   colors?: ProductColor[];
   image?: string | null;
+  // Where to anchor photos when a frame crops them, e.g. 'top' to keep a face in view
+  imagePosition?: string;
   showsThirdPartyApparel?: boolean;
 };
 
@@ -178,6 +180,38 @@ export const products: Product[] = [
       },
     ],
     showsThirdPartyApparel: true,
+  },
+  {
+    id: 15,
+    name: 'HWP Classic Compression Shirt',
+    price: '$25',
+    compareAtPrice: '$30',
+    description: 'Hoop With Prezence.',
+    cardBlurb: 'Compression fit that wicks moisture mid-workout.',
+    about:
+      "A white compression tee that fits close and moves with you. Four-way stretch, quick-drying fabric pulls moisture away to keep you cool mid-workout, with UV protection for outdoor sessions. Wear it for the gym, the court, training or a run.",
+    details: [
+      { label: 'Material', value: '85% Polyester / 15% Spandex' },
+      { label: 'Fit', value: 'Athletic' },
+      { label: 'Collar', value: 'Crew Neck' },
+      { label: 'Sleeve', value: 'Short Sleeve' },
+      { label: 'Closure', value: 'Pull On' },
+      { label: 'Care', value: 'Machine Wash' },
+    ],
+    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    colors: [
+      {
+        name: 'White',
+        swatch: '#FFFFFF',
+        images: [
+          '/images/products/compression-white-photo-front.jpg',
+          '/images/products/compression-white-photo-closeup.jpg',
+        ],
+        outOfStockSizes: ['XL', 'XXL'],
+      },
+    ],
+    showsThirdPartyApparel: true,
+    imagePosition: 'top',
   },
   {
     id: 13,
