@@ -110,7 +110,7 @@ export const products: Product[] = [
   {
     id: 5,
     name: 'HWP Ball Compression Shirt',
-    price: '$20',
+    price: '$25',
     compareAtPrice: '$30',
     description: 'Hoop With Prezence.',
     cardBlurb: 'Compression fit that wicks moisture mid-workout.',
@@ -147,7 +147,7 @@ export const products: Product[] = [
   {
     id: 4,
     name: 'HWP Classic Compression Shirt',
-    price: '$20',
+    price: '$25',
     compareAtPrice: '$30',
     description: 'Hoop With Prezence.',
     cardBlurb: 'Compression fit that wicks moisture mid-workout.',
