@@ -186,6 +186,7 @@ export const products: Product[] = [
     name: 'HWP Classic Compression Shirt',
     price: '$30',
     description: 'Hoop With Prezence.',
+    badge: 'New',
     cardBlurb: 'Compression fit that wicks moisture mid-workout.',
     about:
       "A white compression tee that fits close and moves with you. Four-way stretch, quick-drying fabric pulls moisture away to keep you cool mid-workout, with UV protection for outdoor sessions. Wear it for the gym, the court, training or a run.",
