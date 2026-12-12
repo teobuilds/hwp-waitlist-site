@@ -184,8 +184,7 @@ export const products: Product[] = [
   {
     id: 15,
     name: 'HWP Classic Compression Shirt',
-    price: '$25',
-    compareAtPrice: '$30',
+    price: '$30',
     description: 'Hoop With Prezence.',
     cardBlurb: 'Compression fit that wicks moisture mid-workout.',
     about:
