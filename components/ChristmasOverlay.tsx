@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useChristmasActive } from '@/lib/christmas-context';
+import Bulb, { BULB_COLORS, WIRE_COLOR } from './ChristmasBulb';
 
-const COLORS = ['#EF4444', '#22C55E', '#FBBF24', '#FFFFFF', '#60A5FA'];
 
 // Static snowflakes scattered around the edges of the screen, sitting in the background.
 const FLAKES: { x: number; y: number; size: number; opacity: number; delay: number; color: string }[] = [
@@ -34,7 +34,7 @@ const FLAKE_PATH =
 
 function Snowflakes() {
   return (
-    <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div aria-hidden="true" className="hidden md:block fixed inset-0 z-0 pointer-events-none overflow-hidden">
       {FLAKES.map((f, i) => (
         <svg
           key={i}
@@ -75,21 +75,21 @@ function Lights() {
   if (!size) return null;
   const { w, h } = size;
   const small = w < 768;
-  const gap = small ? 26 : 34; // distance between bulbs
+  const gap = small ? 34 : 46; // distance between bulbs
   const amp = small ? 6 : 9; // how far each swag droops
-  const per = 6; // bulbs per swag
-  const r = small ? 3.2 : 4.2;
-  const inset = small ? 14 : 22;
+  const per = 5; // bulbs per swag
+  const bulb = small ? { bw: 8, bl: 12, sh: 4 } : { bw: 11, bl: 17, sh: 5 };
+  const inset = small ? 22 : 30; // keeps the bottom string inside the screen
 
   // Builds a swagging string along one edge. Returns wire points and bulb positions.
   function edge(length: number, place: (along: number, sag: number) => [number, number]) {
     const n = Math.max(2, Math.floor(length / gap));
     const wire: string[] = [];
-    const bulbs: { x: number; y: number; color: string; i: number }[] = [];
-    const steps = n * 4;
+    const bulbs: { x: number; y: number; i: number }[] = [];
+    const steps = n * 6;
     for (let s = 0; s <= steps; s++) {
       const along = (s / steps) * length;
-      const t = ((s / 4) % per) / per;
+      const t = ((s / 6) % per) / per;
       const [x, y] = place(along, amp * Math.sin(Math.PI * t));
       wire.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
@@ -97,22 +97,27 @@ function Lights() {
       const along = (i / n) * length;
       const t = (i % per) / per;
       const [x, y] = place(along, amp * Math.sin(Math.PI * t));
-      bulbs.push({ x, y, color: COLORS[i % COLORS.length], i });
+      bulbs.push({ x, y, i });
     }
     return { wire: wire.join(' '), bulbs };
   }
 
   const top = edge(w, (a, s) => [a, 2 + s]);
-  const bottom = edge(w, (a, s) => [a, h - inset - 2 + s]);
+  const bottom = edge(w, (a, s) => [a, h - inset + s]);
   const left = edge(h, (a, s) => [2 + s, a]);
   const right = edge(h, (a, s) => [w - 2 - s, a]);
 
-  // Bulbs hang away from the wire: down for top/bottom, inward for the sides.
+  // Bulbs hang down from the top and bottom strings, and point inward from the sides.
+  // On phones only the top and bottom strings show, so the sides stay clear for the cards.
   const strings = [
-    { ...top, dx: 0, dy: 1, key: 't' },
-    { ...bottom, dx: 0, dy: 1, key: 'b' },
-    { ...left, dx: 1, dy: 0, key: 'l' },
-    { ...right, dx: -1, dy: 0, key: 'r' },
+    { ...top, rot: 0, key: 't' },
+    { ...bottom, rot: 0, key: 'b' },
+    ...(small
+      ? []
+      : [
+          { ...left, rot: -90, key: 'l' },
+          { ...right, rot: 90, key: 'r' },
+        ]),
   ];
 
   return (
@@ -125,21 +130,12 @@ function Lights() {
     >
       {strings.map(str => (
         <g key={str.key}>
-          <polyline points={str.wire} fill="none" stroke="#14532D" strokeWidth="1.6" strokeLinejoin="round" />
+          <polyline points={str.wire} fill="none" stroke={WIRE_COLOR} strokeWidth="2" strokeLinejoin="round" />
           {str.bulbs.map(b => {
-            const cx = b.x + str.dx * (r + 2);
-            const cy = b.y + str.dy * (r + 2);
+            const tilt = ((b.i * 37) % 21) - 10;
             return (
-              <g key={b.i}>
-                <line x1={b.x} y1={b.y} x2={cx} y2={cy} stroke="#14532D" strokeWidth="1.6" />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={r}
-                  fill={b.color}
-                  className="xmas-bulb"
-                  style={{ animationDelay: `${(b.i % 5) * 0.35}s`, color: b.color }}
-                />
+              <g key={b.i} transform={`translate(${b.x} ${b.y}) rotate(${str.rot + tilt})`}>
+                <Bulb color={BULB_COLORS[b.i % BULB_COLORS.length]} size={bulb} delay={(b.i % 5) * 0.35} />
               </g>
             );
           })}

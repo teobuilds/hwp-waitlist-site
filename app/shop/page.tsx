@@ -14,6 +14,8 @@ import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 import Price from '@/components/Price';
 import { getPricing } from '@/lib/sale';
 import { useSaleActive } from '@/lib/sale-context';
+import { useChristmasActive } from '@/lib/christmas-context';
+import ChristmasCardLights from '@/components/ChristmasCardLights';
 
 function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
@@ -47,7 +49,9 @@ function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <div className="flex flex-col rounded-2xl border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+    <div className="relative">
+    <ChristmasCardLights seed={product.id} />
+    <div className="flex flex-col h-full rounded-2xl border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
       <div
         onClick={goToProduct}
         className="bg-gray-100 aspect-square md:aspect-[4/5] flex items-center justify-center relative cursor-pointer"
@@ -153,22 +157,27 @@ function ProductCard({ product }: { product: Product }) {
         )}
       </div>
     </div>
+    </div>
   );
 }
 
 function ShopContent() {
+  const christmas = useChristmasActive();
 
 
   return (
     <main className="min-h-screen bg-white">
       <Navbar />
-      <section className="pt-20 pb-10 md:pt-24 md:pb-8 px-3 md:px-6 max-w-3xl mx-auto">
+      <section className={`pt-20 pb-10 md:pt-24 md:pb-8 ${christmas ? 'px-5' : 'px-3'} md:px-6 max-w-3xl mx-auto`}>
         <h1 className="text-center mb-1 text-[20px] md:text-[32px]" style={{ color: '#AF94E0', fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1 }}>Shop</h1>
         <p className="text-center mb-1 text-[11px] md:text-[16px]" style={{ color: '#999999', fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.2 }}>Hoop with Prezence, on and off the court.</p>
         <p className="text-center mb-4 md:mb-6 text-[10px] md:text-[14px]" style={{ color: '#EA580C', fontWeight: 700, letterSpacing: '-0.01em' }}>Free shipping on orders ${FREE_SHIPPING_THRESHOLD}+</p>
 
-        <div className="grid grid-cols-2 gap-2.5 md:gap-4">
-          <RotationBanner />
+        <div className={`grid grid-cols-2 ${christmas ? 'gap-7 md:gap-10' : 'gap-2.5 md:gap-4'}`}>
+          <div className="relative col-span-2">
+            <ChristmasCardLights seed={99} />
+            <RotationBanner />
+          </div>
           {products.map(product => (
             <ProductCard key={product.id} product={product} />
           ))}

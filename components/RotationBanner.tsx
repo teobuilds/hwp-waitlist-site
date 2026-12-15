@@ -39,7 +39,7 @@ export default function RotationBanner() {
   }
 
   return (
-    <div className="col-span-2 rounded-2xl border border-gray-200 overflow-hidden relative aspect-[4/5] bg-gray-100 group">
+    <div className="rounded-2xl border border-gray-200 overflow-hidden relative aspect-[4/5] bg-gray-100 group">
       {ROTATION_IMAGES.map((src, i) => (
         <Image
           key={src}
