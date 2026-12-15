@@ -12,6 +12,9 @@ import { useCart } from '@/lib/cart-context';
 import { useFavorites } from '@/lib/favorites-context';
 import { getPricing } from '@/lib/sale';
 import { useSaleActive } from '@/lib/sale-context';
+import { useDealActive } from '@/lib/deal-context';
+import { isDealEligible } from '@/lib/deal';
+import GiftPicker, { type GiftPick } from '@/components/GiftPicker';
 
 function ProductDetails({ about, details }: { about?: string; details?: ProductSpec[] }) {
   if (!about && (!details || details.length === 0)) return null;
@@ -204,8 +207,10 @@ function ProductDetailContent({ productId }: { productId: number }) {
   });
   const [quantity, setQuantity] = useState(() => (preferredQty > 0 ? preferredQty : 1));
   const [justAdded, setJustAdded] = useState(false);
-  const { addItem, openCart } = useCart();
+  const { addItem, openCart, gift, setGift } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const dealActive = useDealActive();
+  const [giftPick, setGiftPick] = useState<GiftPick>({});
 
 
   if (!product) {
@@ -218,6 +223,9 @@ function ProductDetailContent({ productId }: { productId: number }) {
   const isOutOfStock = isColorOutOfStock || isSelectedSizeOutOfStock;
   const isComingSoon = product.comingSoon === true;
   const favorited = isFavorite(product.id, selectedColor?.name, selectedSize);
+  const isDealItem = dealActive && isDealEligible(product.id);
+  const needsGiftPick = isDealItem && !gift;
+  const giftReady = !needsGiftPick || (!!giftPick.productId && !!giftPick.size);
 
   function selectColor(color: ProductColor) {
     setSelectedColor(color);
@@ -233,7 +241,7 @@ function ProductDetailContent({ productId }: { productId: number }) {
   }
 
   function handleAddToBag() {
-    if (!product || isOutOfStock) return;
+    if (!product || isOutOfStock || !giftReady) return;
     addItem(
       {
         productId: product.id,
@@ -245,6 +253,9 @@ function ProductDetailContent({ productId }: { productId: number }) {
       },
       quantity
     );
+    if (needsGiftPick && giftPick.productId && giftPick.size) {
+      setGift({ productId: giftPick.productId, color: 'Black', size: giftPick.size });
+    }
     openCart();
     setJustAdded(true);
     setQuantity(1);
@@ -435,6 +446,16 @@ function ProductDetailContent({ productId }: { productId: number }) {
               </div>
             </div>
 
+            {isDealItem && !isComingSoon && (
+              gift ? (
+                <p className="text-[13px] md:text-[14px] rounded-xl px-3 py-2.5" style={{ backgroundColor: '#FAF7FF', color: '#171717', fontWeight: 600 }}>
+                  🎁 Your free compression is already in your bag (one free gift per order).
+                </p>
+              ) : (
+                <GiftPicker pick={giftPick} onChange={setGiftPick} />
+              )
+            )}
+
             {isComingSoon ? (
               <button
                 className="btn-pill mt-2 px-6 py-3.5 text-[15px] md:text-[16px] w-full"
@@ -449,14 +470,14 @@ function ProductDetailContent({ productId }: { productId: number }) {
               <button
                 className="btn-pill mt-2 px-6 py-3.5 text-[15px] md:text-[16px] w-full"
                 onClick={handleAddToBag}
-                disabled={isOutOfStock}
+                disabled={isOutOfStock || !giftReady}
                 style={
-                  isOutOfStock
+                  isOutOfStock || !giftReady
                     ? { backgroundColor: '#E5E5E5', borderColor: '#E5E5E5', color: '#999999', cursor: 'not-allowed', pointerEvents: 'none' }
                     : undefined
                 }
               >
-                {isOutOfStock ? 'Out of Stock' : 'Add to Bag'}
+                {isOutOfStock ? 'Out of Stock' : !giftReady ? 'Choose your free compression' : 'Add to Bag'}
               </button>
             )}
             {justAdded && (

@@ -388,7 +388,7 @@ export const products: Product[] = [
   {
     id: 14,
     name: 'HWP 3/4 Pants',
-    price: '$45',
+    price: '$50',
     description: 'Hoop With Prezence.',
     badge: 'New',
     cardBlurb: 'Baggy brushed-fleece 3/4 pants for lounging and street style.',
@@ -418,6 +418,33 @@ export const products: Product[] = [
       },
     ],
     showsThirdPartyApparel: true,
+  },
+  {
+    id: 16,
+    name: 'HWP Baggy Sweatpants',
+    price: '$50',
+    description: 'Hoop With Prezence.',
+    badge: 'Limited Edition',
+    cardBlurb: 'Limited edition baggy wide-leg sweatpants in heather grey.',
+    about:
+      "Limited edition baggy sweatpants in heather grey brushed fleece that feels soft and warm without the bulk. A wide, straight leg with an open hem gives you room to move and stacks easily over sneakers. An elastic waistband with a drawstring keeps the fit comfortable, and the HWP logo is printed on the upper leg. Wear them to the gym, around town, or just to lounge.",
+    details: [
+      { label: 'Material', value: '50% Polyester / 50% Cotton' },
+      { label: 'Fabric', value: 'Brushed Fleece' },
+      { label: 'Fit', value: 'Baggy, Wide Leg' },
+      { label: 'Hem', value: 'Open Hem' },
+      { label: 'Waist', value: 'Elastic, Drawstring' },
+      { label: 'Care', value: 'Machine Wash' },
+    ],
+    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    colors: [
+      {
+        name: 'Grey',
+        swatch: '#9CA3AF',
+        images: ['/images/products/sweatpants-grey-flat.jpg'],
+        outOfStockSizes: ['XXL'],
+      },
+    ],
   },
   {
     id: 2,

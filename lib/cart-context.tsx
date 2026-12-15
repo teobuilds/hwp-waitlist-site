@@ -3,6 +3,8 @@
 import { getProduct } from './products';
 import { getPricing } from './sale';
 import { useSaleActive } from './sale-context';
+import { useDealActive } from './deal-context';
+import { isDealEligible, isValidGift, type GiftSelection } from './deal';
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 
 export type CartItem = {
@@ -24,6 +26,11 @@ type CartContextValue = {
   removeItem: (productId: number, color?: string, size?: string) => void;
   updateQuantity: (productId: number, color: string | undefined, size: string | undefined, quantity: number) => void;
   clearCart: () => void;
+  // The free gift compression, only set while the holiday deal is active and a qualifying item is in the bag
+  gift: GiftSelection | null;
+  giftItem: (CartItem & { compareAtPrice: string }) | null;
+  setGift: (gift: GiftSelection) => void;
+  removeGift: () => void;
   itemCount: number;
   subtotal: number;
 };
@@ -31,6 +38,7 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 const STORAGE_KEY = 'hwp-cart';
+const GIFT_KEY = 'hwp-cart-gift';
 
 function sameLine(a: CartItem, productId: number, color?: string, size?: string) {
   return a.productId === productId && a.color === color && a.size === size;
@@ -39,6 +47,8 @@ function sameLine(a: CartItem, productId: number, color?: string, size?: string)
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const saleActive = useSaleActive();
+  const dealActive = useDealActive();
+  const [giftChoice, setGiftChoice] = useState<GiftSelection | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
@@ -47,6 +57,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         setItems(JSON.parse(raw));
+      }
+      const rawGift = localStorage.getItem(GIFT_KEY);
+      if (rawGift) {
+        setGiftChoice(JSON.parse(rawGift));
       }
     } catch {
       // ignore corrupt storage
@@ -58,6 +72,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (giftChoice) localStorage.setItem(GIFT_KEY, JSON.stringify(giftChoice));
+    else localStorage.removeItem(GIFT_KEY);
+  }, [giftChoice, hydrated]);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
@@ -88,19 +108,41 @@ export function CartProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const clearCart = useCallback(() => setItems([]), []);
+  const clearCart = useCallback(() => {
+    setItems([]);
+    setGiftChoice(null);
+  }, []);
+  const setGift = useCallback((g: GiftSelection) => setGiftChoice(g), []);
+  const removeGift = useCallback(() => setGiftChoice(null), []);
 
   // Price at read time so saved bags always show current prices, including when a sale ends
   const pricedItems = items.map(i => {
     const product = getProduct(i.productId);
     return product ? { ...i, price: getPricing(product, saleActive).price } : i;
   });
-  const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
+  // The free gift only counts while the deal is on and a qualifying item is in the bag (one gift per order)
+  const hasEligible = items.some(i => isDealEligible(i.productId));
+  const gift = dealActive && hasEligible && giftChoice && isValidGift(giftChoice) ? giftChoice : null;
+  const giftProduct = gift ? getProduct(gift.productId) : undefined;
+  const giftItem =
+    gift && giftProduct
+      ? {
+          productId: gift.productId,
+          name: giftProduct.name,
+          price: '$0',
+          compareAtPrice: giftProduct.price,
+          image: giftProduct.colors?.find(c => c.name === gift.color)?.images?.[0] ?? giftProduct.image ?? undefined,
+          color: gift.color,
+          size: gift.size,
+          quantity: 1,
+        }
+      : null;
+  const itemCount = items.reduce((sum, i) => sum + i.quantity, 0) + (giftItem ? 1 : 0);
   const subtotal = pricedItems.reduce((sum, i) => sum + parseFloat(i.price.replace('$', '')) * i.quantity, 0);
 
   return (
     <CartContext.Provider
-      value={{ items: pricedItems, isOpen, openCart, closeCart, addItem, removeItem, updateQuantity, clearCart, itemCount, subtotal }}
+      value={{ items: pricedItems, isOpen, openCart, closeCart, addItem, removeItem, updateQuantity, clearCart, gift, giftItem, setGift, removeGift, itemCount, subtotal }}
     >
       {children}
     </CartContext.Provider>

@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { getProduct } from '@/lib/products';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/lib/shipping';
 import { getPricing, isSaleActive, SALE_END } from '@/lib/sale';
+import { DEAL_END, isDealActive, isDealEligible, isValidGift, type GiftSelection } from '@/lib/deal';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -14,7 +15,7 @@ type CheckoutItem = {
 };
 
 export async function POST(req: NextRequest) {
-  const { items } = (await req.json()) as { items: CheckoutItem[] };
+  const { items, gift } = (await req.json()) as { items: CheckoutItem[]; gift?: GiftSelection };
 
   if (!items || items.length === 0) {
     return NextResponse.json({ error: 'No items provided' }, { status: 400 });
@@ -53,11 +54,37 @@ export async function POST(req: NextRequest) {
     });
   }
 
+  // Free gift: one black compression per order, only while the deal is on and a qualifying item is bought.
+  // Priced at $0 here on the server. It never counts toward the free shipping total below.
+  let giftApplied = false;
+  if (gift) {
+    const giftProduct = getProduct(gift.productId);
+    if (!isDealActive(now) || !items.some(i => isDealEligible(i.productId)) || !giftProduct || !isValidGift(gift)) {
+      return NextResponse.json({ error: 'Free gift is not available' }, { status: 400 });
+    }
+    const giftImage = giftProduct.colors?.find(c => c.name === gift.color)?.images?.[0] ?? giftProduct.image;
+    line_items.push({
+      price_data: {
+        currency: 'usd',
+        unit_amount: 0,
+        tax_behavior: 'exclusive' as const,
+        product_data: {
+          name: `FREE GIFT: ${giftProduct.name} (${gift.color} / ${gift.size})`,
+          images: giftImage ? [`${origin}${giftImage}`] : [],
+        },
+      },
+      quantity: 1,
+    });
+    giftApplied = true;
+  }
+
   const qualifiesForFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD * 100;
 
   // Close sale-priced checkouts when the sale ends (Stripe requires at least 30 minutes, at most 24 hours)
   const endsWithinADay = saleActive && SALE_END - now < 24 * 60 * 60 * 1000;
-  const expiresAt = endsWithinADay ? Math.ceil(Math.max(SALE_END, now + 31 * 60 * 1000) / 1000) : undefined;
+  const dealEndsWithinADay = giftApplied && DEAL_END - now < 24 * 60 * 60 * 1000;
+  const closeAt = Math.min(endsWithinADay ? SALE_END : Infinity, dealEndsWithinADay ? DEAL_END : Infinity);
+  const expiresAt = Number.isFinite(closeAt) ? Math.ceil(Math.max(closeAt, now + 31 * 60 * 1000) / 1000) : undefined;
 
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',

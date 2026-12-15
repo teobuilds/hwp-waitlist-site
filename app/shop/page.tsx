@@ -15,11 +15,14 @@ import Price from '@/components/Price';
 import { getPricing } from '@/lib/sale';
 import { useSaleActive } from '@/lib/sale-context';
 import { useChristmasActive } from '@/lib/christmas-context';
+import { useDealActive } from '@/lib/deal-context';
+import { DEAL_ENDS_TEXT, isDealEligible } from '@/lib/deal';
 import ChristmasCardLights from '@/components/ChristmasCardLights';
 
 function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
   const saleActive = useSaleActive();
+  const dealActive = useDealActive();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -103,6 +106,9 @@ function ProductCard({ product }: { product: Product }) {
           <p className="text-[10px] md:text-[14px]" style={{ color: '#999999', fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.2 }}>{product.cardBlurb}</p>
         )}
         <Price {...getPricing(product, saleActive)} className="text-[12px] md:text-[16px]" style={{ letterSpacing: '-0.02em' }} />
+        {dealActive && isDealEligible(product.id) && (
+          <p className="text-[10px] md:text-[13px]" style={{ color: '#16A34A', fontWeight: 700 }}>🎁 + Free compression</p>
+        )}
 
         {product.colors && (
           <div className="flex flex-wrap gap-2.5 md:gap-1.5 mt-1 items-center">
@@ -163,6 +169,7 @@ function ProductCard({ product }: { product: Product }) {
 
 function ShopContent() {
   const christmas = useChristmasActive();
+  const dealActive = useDealActive();
 
 
   return (
@@ -172,6 +179,11 @@ function ShopContent() {
         <h1 className="text-center mb-1 text-[20px] md:text-[32px]" style={{ color: '#AF94E0', fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1 }}>Shop</h1>
         <p className="text-center mb-1 text-[11px] md:text-[16px]" style={{ color: '#999999', fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.2 }}>Hoop with Prezence, on and off the court.</p>
         <p className="text-center mb-4 md:mb-6 text-[10px] md:text-[14px]" style={{ color: '#EA580C', fontWeight: 700, letterSpacing: '-0.01em' }}>Free shipping on orders ${FREE_SHIPPING_THRESHOLD}+</p>
+        {dealActive && (
+          <p className="text-center -mt-3 mb-4 md:-mt-5 md:mb-6 text-[10px] md:text-[14px]" style={{ color: '#16A34A', fontWeight: 700, letterSpacing: '-0.01em' }}>
+            🎁 Free compression with any Sweatpants, 3/4 Pants or Hoodie · {DEAL_ENDS_TEXT}
+          </p>
+        )}
 
         <div className={`grid grid-cols-2 ${christmas ? 'gap-7 md:gap-10' : 'gap-2.5 md:gap-4'}`}>
           <div className="relative col-span-2">
