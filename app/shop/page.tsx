@@ -16,7 +16,7 @@ import { getPricing } from '@/lib/sale';
 import { useSaleActive } from '@/lib/sale-context';
 import { useChristmasActive } from '@/lib/christmas-context';
 import { useDealActive } from '@/lib/deal-context';
-import { DEAL_ENDS_TEXT, isDealEligible } from '@/lib/deal';
+import { DEAL_ENDS_TEXT, hasDealFreeShipping, isDealEligible } from '@/lib/deal';
 import ChristmasCardLights from '@/components/ChristmasCardLights';
 
 function ProductCard({ product }: { product: Product }) {
@@ -107,7 +107,7 @@ function ProductCard({ product }: { product: Product }) {
         )}
         <Price {...getPricing(product, saleActive)} className="text-[12px] md:text-[16px]" style={{ letterSpacing: '-0.02em' }} />
         {dealActive && isDealEligible(product.id) && (
-          <p className="text-[10px] md:text-[13px]" style={{ color: '#16A34A', fontWeight: 700 }}>🎁 + Free compression</p>
+          <p className="text-[10px] md:text-[13px]" style={{ color: '#16A34A', fontWeight: 700 }}>🎁 + Free compression{hasDealFreeShipping([product.id]) ? ' + free shipping' : ''}</p>
         )}
 
         {product.colors && (
@@ -181,7 +181,7 @@ function ShopContent() {
         <p className="text-center mb-4 md:mb-6 text-[10px] md:text-[14px]" style={{ color: '#EA580C', fontWeight: 700, letterSpacing: '-0.01em' }}>Free shipping on orders ${FREE_SHIPPING_THRESHOLD}+</p>
         {dealActive && (
           <p className="text-center -mt-3 mb-4 md:-mt-5 md:mb-6 text-[10px] md:text-[14px]" style={{ color: '#16A34A', fontWeight: 700, letterSpacing: '-0.01em' }}>
-            🎁 Free compression with any Sweatpants, 3/4 Pants or Hoodie · {DEAL_ENDS_TEXT}
+            🎁 Free compression with any Sweatpants, 3/4 Pants or Hoodie · Free shipping on the Sweatpants · {DEAL_ENDS_TEXT}
           </p>
         )}
 

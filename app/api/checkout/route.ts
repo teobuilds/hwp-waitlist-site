@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 import { getProduct } from '@/lib/products';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/lib/shipping';
 import { getPricing, isSaleActive, SALE_END } from '@/lib/sale';
-import { DEAL_END, isDealActive, isDealEligible, isValidGift, type GiftSelection } from '@/lib/deal';
+import { DEAL_END, hasDealFreeShipping, isDealActive, isDealEligible, isValidGift, type GiftSelection } from '@/lib/deal';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -78,11 +78,13 @@ export async function POST(req: NextRequest) {
     giftApplied = true;
   }
 
-  const qualifiesForFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD * 100;
+  // The Baggy Sweatpants ship free while the deal is on. The gift never counts toward the $60 threshold.
+  const dealFreeShipping = isDealActive(now) && hasDealFreeShipping(items.map(i => i.productId));
+  const qualifiesForFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD * 100 || dealFreeShipping;
 
   // Close sale-priced checkouts when the sale ends (Stripe requires at least 30 minutes, at most 24 hours)
   const endsWithinADay = saleActive && SALE_END - now < 24 * 60 * 60 * 1000;
-  const dealEndsWithinADay = giftApplied && DEAL_END - now < 24 * 60 * 60 * 1000;
+  const dealEndsWithinADay = (giftApplied || dealFreeShipping) && DEAL_END - now < 24 * 60 * 60 * 1000;
   const closeAt = Math.min(endsWithinADay ? SALE_END : Infinity, dealEndsWithinADay ? DEAL_END : Infinity);
   const expiresAt = Number.isFinite(closeAt) ? Math.ceil(Math.max(closeAt, now + 31 * 60 * 1000) / 1000) : undefined;
 

@@ -14,6 +14,13 @@ export const DEAL_GIFT_OPTIONS = [
   { productId: 5, color: 'Black' }, // HWP Ball Compression Shirt
 ];
 
+// During the deal these also ship free, whatever the order total (Baggy Sweatpants).
+export const DEAL_FREE_SHIPPING_IDS = [16];
+
+export function hasDealFreeShipping(productIds: number[]) {
+  return productIds.some(id => DEAL_FREE_SHIPPING_IDS.includes(id));
+}
+
 export type GiftSelection = { productId: number; color: string; size: string };
 
 export function isDealActive(now: number = Date.now()) {

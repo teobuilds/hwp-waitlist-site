@@ -388,7 +388,7 @@ export const products: Product[] = [
   {
     id: 14,
     name: 'HWP 3/4 Pants',
-    price: '$50',
+    price: '$45',
     description: 'Hoop With Prezence.',
     badge: 'New',
     cardBlurb: 'Baggy brushed-fleece 3/4 pants for lounging and street style.',
@@ -422,7 +422,7 @@ export const products: Product[] = [
   {
     id: 16,
     name: 'HWP Baggy Sweatpants',
-    price: '$50',
+    price: '$55',
     description: 'Hoop With Prezence.',
     badge: 'Limited Edition',
     cardBlurb: 'Limited edition baggy wide-leg sweatpants in heather grey.',

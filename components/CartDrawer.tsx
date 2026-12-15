@@ -8,10 +8,12 @@ import Price from '@/components/Price';
 import { getProduct } from '@/lib/products';
 import { getPricing } from '@/lib/sale';
 import { useSaleActive } from '@/lib/sale-context';
+import { useDealActive } from '@/lib/deal-context';
+import { hasDealFreeShipping } from '@/lib/deal';
 
-function FreeShippingBar({ subtotal }: { subtotal: number }) {
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const progressPct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+function FreeShippingBar({ subtotal, dealFreeShipping }: { subtotal: number; dealFreeShipping: boolean }) {
+  const remaining = dealFreeShipping ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const progressPct = dealFreeShipping ? 100 : Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
   const unlocked = remaining === 0;
 
   return (
@@ -32,6 +34,8 @@ function FreeShippingBar({ subtotal }: { subtotal: number }) {
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, subtotal, gift, giftItem, removeGift } = useCart();
   const saleActive = useSaleActive();
+  const dealActive = useDealActive();
+  const dealFreeShipping = dealActive && hasDealFreeShipping(items.map(i => i.productId));
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState(false);
 
@@ -86,7 +90,7 @@ export default function CartDrawer() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          {items.length > 0 && <FreeShippingBar subtotal={subtotal} />}
+          {items.length > 0 && <FreeShippingBar subtotal={subtotal} dealFreeShipping={dealFreeShipping} />}
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center gap-2">
               <p className="text-[15px]" style={{ color: '#999999', fontWeight: 500 }}>Your bag is empty.</p>

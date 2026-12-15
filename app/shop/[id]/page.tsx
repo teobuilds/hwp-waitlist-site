@@ -13,7 +13,7 @@ import { useFavorites } from '@/lib/favorites-context';
 import { getPricing } from '@/lib/sale';
 import { useSaleActive } from '@/lib/sale-context';
 import { useDealActive } from '@/lib/deal-context';
-import { isDealEligible } from '@/lib/deal';
+import { hasDealFreeShipping, isDealEligible } from '@/lib/deal';
 import GiftPicker, { type GiftPick } from '@/components/GiftPicker';
 
 function ProductDetails({ about, details }: { about?: string; details?: ProductSpec[] }) {
@@ -446,6 +446,9 @@ function ProductDetailContent({ productId }: { productId: number }) {
               </div>
             </div>
 
+            {dealActive && hasDealFreeShipping([product.id]) && (
+              <p className="text-[13px] md:text-[14px]" style={{ color: '#16A34A', fontWeight: 700 }}>🚚 Free shipping on this item</p>
+            )}
             {isDealItem && !isComingSoon && (
               gift ? (
                 <p className="text-[13px] md:text-[14px] rounded-xl px-3 py-2.5" style={{ backgroundColor: '#FAF7FF', color: '#171717', fontWeight: 600 }}>
