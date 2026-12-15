@@ -4,7 +4,7 @@ import Footer from '@/components/Footer';
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen">
       <Navbar />
 
       <section className="flex flex-col items-center text-center px-6 pt-24 pb-24 md:pt-40 md:pb-32">

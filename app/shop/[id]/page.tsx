@@ -252,7 +252,7 @@ function ProductDetailContent({ productId }: { productId: number }) {
   }
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen">
       <Navbar />
       <section className="pt-24 pb-16 md:pt-28 md:pb-24 px-6 md:px-4 max-w-6xl mx-auto">
         <Link

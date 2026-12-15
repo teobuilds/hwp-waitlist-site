@@ -1,7 +1,7 @@
-import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import AppStoreBadge from '@/components/AppStoreBadge';
+import PhoneWithLights from '@/components/PhoneWithLights';
 
 const features = [
   {
@@ -32,7 +32,7 @@ const features = [
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen">
       <Navbar />
 
       {/* Hero */}
@@ -45,7 +45,7 @@ export default function Home() {
         </h1>
 
         <div className="mt-6 md:mt-10">
-          <Image src="/images/screen-home.png" alt="Hoop With Prezence App" width={340} height={690} className="drop-shadow-xl w-[220px] md:w-[340px] h-auto" />
+          <PhoneWithLights src="/images/screen-home.png" alt="Hoop With Prezence App" className="w-[220px] md:w-[340px]" seed={1} />
         </div>
 
         <AppStoreBadge className="mt-6 md:mt-10" />
@@ -66,7 +66,7 @@ export default function Home() {
             </p>
           </div>
           <div className="flex-1 flex justify-center">
-            <Image src={feature.image} alt={feature.title} width={340} height={690} className="drop-shadow-xl w-[200px] md:w-[340px] h-auto" />
+            <PhoneWithLights src={feature.image} alt={feature.title} className="w-[200px] md:w-[340px]" seed={i + 2} />
           </div>
         </section>
       ))}

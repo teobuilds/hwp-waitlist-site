@@ -28,7 +28,7 @@ export default async function OrderConfirmedPage({
 
   if (!session) {
     return (
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen">
         <Navbar />
         <section className="flex flex-col items-center text-center px-6 pt-24 pb-16 md:pt-40">
           <h1 className="text-[24px] md:text-[40px]" style={{ color: '#7956B9', fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1 }}>
@@ -58,7 +58,7 @@ export default async function OrderConfirmedPage({
   const text = { color: '#404040', fontWeight: 500, lineHeight: 1.5 } as const;
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen">
       <Navbar />
       <ClearCartOnMount />
 

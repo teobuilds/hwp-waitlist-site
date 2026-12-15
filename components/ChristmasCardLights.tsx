@@ -35,7 +35,15 @@ function pointAt(s: number, w: number, h: number, r: number): Pt {
 
 // A string of lights that wraps around the OUTSIDE of its parent card, never over it.
 // The parent must be position: relative and must not clip overflow.
-export default function ChristmasCardLights({ radius = 16, seed = 0 }: { radius?: number; seed?: number }) {
+export default function ChristmasCardLights({
+  radius: radiusPx = 16,
+  radiusFrac,
+  seed = 0,
+}: {
+  radius?: number;
+  radiusFrac?: number; // corner radius as a fraction of the width, for shapes that scale (like the phone)
+  seed?: number;
+}) {
   const active = useChristmasActive();
   const ref = useRef<SVGSVGElement>(null);
   const [box, setBox] = useState<{ w: number; h: number; small: boolean } | null>(null);
@@ -55,6 +63,7 @@ export default function ChristmasCardLights({ radius = 16, seed = 0 }: { radius?
   let content = null;
   if (box && box.w > 0) {
     const { w, h, small } = box;
+    const radius = radiusFrac ? w * radiusFrac : radiusPx;
     const size = small ? { bw: 5.6, bl: 8.6, sh: 2.6 } : { bw: 7, bl: 11, sh: 3 };
     const gap = small ? 28 : 36;
     const off = 2; // wire sits just outside the card edge

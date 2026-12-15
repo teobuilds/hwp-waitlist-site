@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useChristmasActive } from '@/lib/christmas-context';
-import Bulb, { BULB_COLORS, WIRE_COLOR } from './ChristmasBulb';
 
 
-// Static snowflakes scattered around the edges of the screen, sitting in the background.
+// Static snowflakes scattered around the edges of the screen. They sit at z-index -10, behind all page content
+// (so the page <main> must not have its own opaque background).
 const FLAKES: { x: number; y: number; size: number; opacity: number; delay: number; color: string }[] = [
   { x: 2, y: 9, size: 30, opacity: 0.8, delay: 0, color: '#9DB9E5' },
   { x: 7, y: 24, size: 18, opacity: 0.6, delay: 1.2, color: '#C4B1EC' },
@@ -34,7 +33,7 @@ const FLAKE_PATH =
 
 function Snowflakes() {
   return (
-    <div aria-hidden="true" className="hidden md:block fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div aria-hidden="true" className="hidden md:block fixed inset-0 -z-10 pointer-events-none overflow-hidden">
       {FLAKES.map((f, i) => (
         <svg
           key={i}
@@ -62,95 +61,11 @@ function Snowflakes() {
   );
 }
 
-function Lights() {
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-
-  useEffect(() => {
-    const update = () => setSize({ w: window.innerWidth, h: window.innerHeight });
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
-
-  if (!size) return null;
-  const { w, h } = size;
-  const small = w < 768;
-  const gap = small ? 34 : 46; // distance between bulbs
-  const amp = small ? 6 : 9; // how far each swag droops
-  const per = 5; // bulbs per swag
-  const bulb = small ? { bw: 8, bl: 12, sh: 4 } : { bw: 11, bl: 17, sh: 5 };
-  const inset = small ? 22 : 30; // keeps the bottom string inside the screen
-
-  // Builds a swagging string along one edge. Returns wire points and bulb positions.
-  function edge(length: number, place: (along: number, sag: number) => [number, number]) {
-    const n = Math.max(2, Math.floor(length / gap));
-    const wire: string[] = [];
-    const bulbs: { x: number; y: number; i: number }[] = [];
-    const steps = n * 6;
-    for (let s = 0; s <= steps; s++) {
-      const along = (s / steps) * length;
-      const t = ((s / 6) % per) / per;
-      const [x, y] = place(along, amp * Math.sin(Math.PI * t));
-      wire.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-    }
-    for (let i = 0; i <= n; i++) {
-      const along = (i / n) * length;
-      const t = (i % per) / per;
-      const [x, y] = place(along, amp * Math.sin(Math.PI * t));
-      bulbs.push({ x, y, i });
-    }
-    return { wire: wire.join(' '), bulbs };
-  }
-
-  const top = edge(w, (a, s) => [a, 2 + s]);
-  const bottom = edge(w, (a, s) => [a, h - inset + s]);
-  const left = edge(h, (a, s) => [2 + s, a]);
-  const right = edge(h, (a, s) => [w - 2 - s, a]);
-
-  // Bulbs hang down from the top and bottom strings, and point inward from the sides.
-  // On phones only the top and bottom strings show, so the sides stay clear for the cards.
-  const strings = [
-    { ...top, rot: 0, key: 't' },
-    { ...bottom, rot: 0, key: 'b' },
-    ...(small
-      ? []
-      : [
-          { ...left, rot: -90, key: 'l' },
-          { ...right, rot: 90, key: 'r' },
-        ]),
-  ];
-
-  return (
-    <svg
-      aria-hidden="true"
-      className="fixed inset-0 z-[55] pointer-events-none xmas-lights"
-      width={w}
-      height={h}
-      viewBox={`0 0 ${w} ${h}`}
-    >
-      {strings.map(str => (
-        <g key={str.key}>
-          <polyline points={str.wire} fill="none" stroke={WIRE_COLOR} strokeWidth="2" strokeLinejoin="round" />
-          {str.bulbs.map(b => {
-            const tilt = ((b.i * 37) % 21) - 10;
-            return (
-              <g key={b.i} transform={`translate(${b.x} ${b.y}) rotate(${str.rot + tilt})`}>
-                <Bulb color={BULB_COLORS[b.i % BULB_COLORS.length]} size={bulb} delay={(b.i % 5) * 0.35} />
-              </g>
-            );
-          })}
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 export default function ChristmasOverlay() {
   const active = useChristmasActive();
   if (!active) return null;
   return (
     <>
-      <Lights />
       <Snowflakes />
     </>
   );
