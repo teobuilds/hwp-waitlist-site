@@ -83,3 +83,15 @@ h1, h2, h3 {
   background: #9678cf;
   border-color: #9678cf;
 }
+
+/* Christmas lights twinkle */
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+  50% { opacity: 0.45; filter: drop-shadow(0 0 1px currentColor); }
+}
+.xmas-bulb {
+  animation: xmas-twinkle 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb { animation: none; filter: drop-shadow(0 0 3px currentColor); }
+}
