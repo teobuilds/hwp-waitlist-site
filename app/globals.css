@@ -95,3 +95,16 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce) {
   .xmas-bulb { animation: none; filter: drop-shadow(0 0 3px currentColor); }
 }
+
+/* Background snowflakes: slow spin and gentle bob */
+@keyframes xmas-flake {
+  0% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(180deg) translateY(6px); }
+  100% { transform: rotate(360deg) translateY(0); }
+}
+.xmas-flake {
+  animation: xmas-flake 24s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-flake { animation: none; }
+}

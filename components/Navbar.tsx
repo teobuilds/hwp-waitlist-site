@@ -7,23 +7,19 @@ import { useFavorites } from '@/lib/favorites-context';
 import CartDrawer from './CartDrawer';
 import SaleBanner from './SaleBanner';
 import { useSaleActive } from '@/lib/sale-context';
-import { useChristmasActive } from '@/lib/christmas-context';
-import SantaHat from './SantaHat';
 import { APP_STORE_URL } from '@/lib/app-store';
 
 export default function Navbar() {
   const { itemCount, openCart } = useCart();
   const { favorites } = useFavorites();
   const saleActive = useSaleActive();
-  const christmas = useChristmasActive();
 
   return (
     <>
       {saleActive && <SaleBanner />}
       <nav className={`fixed ${saleActive ? 'top-9' : 'top-0'} left-0 right-0 z-50 flex items-center justify-between px-4 py-3 md:px-6 md:py-4 bg-white`}>
-        <Link href="/" className="relative inline-block">
+        <Link href="/">
           <Image src="/images/logo.png" alt="Hoop With Prezence" width={975} height={1024} className="w-[44px] h-auto md:w-[60px]" />
-          {christmas && <SantaHat />}
         </Link>
 
         <div className="flex items-center gap-3 md:gap-4">
