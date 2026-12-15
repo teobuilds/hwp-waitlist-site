@@ -14,8 +14,9 @@ export const DEAL_GIFT_OPTIONS = [
   { productId: 5, color: 'Black' }, // HWP Ball Compression Shirt
 ];
 
-// During the deal these also ship free, whatever the order total (Baggy Sweatpants).
-export const DEAL_FREE_SHIPPING_IDS = [16];
+// During the deal these also ship free, whatever the order total (Baggy Sweatpants, Hoodie).
+// The Hoodie is $60, so it already clears the $60 free-shipping line; listing it keeps the labels consistent.
+export const DEAL_FREE_SHIPPING_IDS = [16, 2];
 
 export function hasDealFreeShipping(productIds: number[]) {
   return productIds.some(id => DEAL_FREE_SHIPPING_IDS.includes(id));

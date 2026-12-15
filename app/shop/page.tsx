@@ -181,7 +181,7 @@ function ShopContent() {
         <p className="text-center mb-4 md:mb-6 text-[10px] md:text-[14px]" style={{ color: '#EA580C', fontWeight: 700, letterSpacing: '-0.01em' }}>Free shipping on orders ${FREE_SHIPPING_THRESHOLD}+</p>
         {dealActive && (
           <p className="text-center -mt-3 mb-4 md:-mt-5 md:mb-6 text-[10px] md:text-[14px]" style={{ color: '#16A34A', fontWeight: 700, letterSpacing: '-0.01em' }}>
-            🎁 Free compression with any Sweatpants, 3/4 Pants or Hoodie · Free shipping on the Sweatpants · {DEAL_ENDS_TEXT}
+            🎁 Free compression with any Sweatpants, 3/4 Pants or Hoodie · Free shipping on the Sweatpants + Hoodie · {DEAL_ENDS_TEXT}
           </p>
         )}
 
